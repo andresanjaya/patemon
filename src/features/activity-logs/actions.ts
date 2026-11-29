@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { captureError } from "@/lib/observability/logger";
+import { getCurrentUser } from "@/features/workspaces/session";
 import { getWeddingWorkspace } from "@/features/workspaces/actions";
 import { getWorkspaceEntitlement } from "@/features/payments/entitlements";
 import {
@@ -44,10 +45,10 @@ export async function recordActivityLogAction(
       return { success: true, logId: `demo-log-${Date.now()}` };
     }
 
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const [supabase, user] = await Promise.all([
+      createClient(),
+      getCurrentUser(),
+    ]);
 
     // Determine actor type and display name securely
     let actorType: ActorType = input.actorType || "user";

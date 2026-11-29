@@ -11,6 +11,7 @@ vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: "user-1" } } }) },
     from: (table: string) => {
+      if (table === "budget_item_templates") return { select: () => ({ eq: () => ({ order: async () => ({ data: STARTER_BUDGET_TEMPLATES.map((template) => ({ id: template.id, category: template.category, title: template.title, unit: template.unit, default_qty: template.defaultQty, estimated_price: template.estimatedPrice, default_paid_by: template.defaultPaidBy, notes: template.notes })), error: null }) }) }) };
       if (table === "wedding_members") {
         const memberQuery = { eq: () => memberQuery, maybeSingle: async () => ({ data: { role: "owner", status: "active" }, error: null }) };
         return { select: () => memberQuery };

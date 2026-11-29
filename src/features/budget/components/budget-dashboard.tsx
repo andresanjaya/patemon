@@ -44,7 +44,6 @@ import {
   formatPaymentsToCSV,
 } from "@/features/exports/formatters";
 import {
-  BUDGET_CATEGORIES,
   getBudgetCategoryLabel,
   getBudgetItemStatusBadgeClass,
   getBudgetItemStatusLabel,
@@ -78,6 +77,7 @@ const UpgradePromptModal = dynamic(() =>
 );
 
 interface BudgetDashboardProps {
+  templateCategories: string[];
   weddingId: string;
   targetBudget: number;
   initialItems: BudgetItem[];
@@ -89,6 +89,7 @@ interface BudgetDashboardProps {
 type GroupByMode = "category" | "status" | "paid_by" | "none";
 
 export function BudgetDashboard({
+  templateCategories,
   weddingId,
   targetBudget,
   initialItems,
@@ -111,6 +112,7 @@ export function BudgetDashboard({
 
   const isReadOnly = !isPreview && userRole === "viewer";
   const [items, setItems] = useState<BudgetItem[]>(initialItems);
+  const categoryOptions = useMemo(() => [...new Set([...templateCategories, ...items.map((item) => item.category)])].map((id) => ({ id, label: getBudgetCategoryLabel(id) })), [templateCategories, items]);
   const [, startTransition] = useTransition();
 
   // Search & Filters
@@ -410,7 +412,7 @@ export function BudgetDashboard({
 
     if (groupBy === "category") {
       const map = new Map<string, BudgetItem[]>();
-      BUDGET_CATEGORIES.forEach((cat) => map.set(cat.id, []));
+      categoryOptions.forEach((cat) => map.set(cat.id, []));
 
       filteredItems.forEach((item) => {
         const catKey = item.category || "lainnya";
@@ -503,7 +505,7 @@ export function BudgetDashboard({
     return [
       { groupTitle: "Daftar Anggaran", items: filteredItems, subtotal: 0 },
     ];
-  }, [filteredItems, groupBy]);
+  }, [filteredItems, groupBy, categoryOptions]);
 
   const pagination = useTablePagination(
     groupedItems.flatMap((group) => group.items),
@@ -728,7 +730,7 @@ export function BudgetDashboard({
                 label="Kategori"
                 options={[
                   { id: "all", label: "Semua Kategori", count: items.length },
-                  ...BUDGET_CATEGORIES.map((c) => ({
+                  ...categoryOptions.map((c) => ({
                     id: c.id,
                     label: c.label,
                     count: items.filter((i) => i.category === c.id).length,
@@ -1366,6 +1368,7 @@ export function BudgetDashboard({
       {/* Item Modal (Create & Edit) */}
       {isItemModalOpen && (
         <BudgetItemModal
+          categories={categoryOptions.map((option) => option.id)}
           weddingId={weddingId}
           isOpen={isItemModalOpen}
           onClose={() => {

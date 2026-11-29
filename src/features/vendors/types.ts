@@ -58,7 +58,7 @@ export interface VendorCategoryInfo {
 
 export interface VendorTemplate {
   id: string;
-  category: VendorCategory;
+  category: string;
   name: string;
   recommendedScope: string;
   estimatedQuoteRange: string;

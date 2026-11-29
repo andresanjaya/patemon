@@ -9,13 +9,13 @@ export interface CeremonyFilter {
 }
 
 /**
- * Fetch ceremony templates from Supabase with graceful fallback to curated in-memory seeds.
+ * Fetch ceremony templates from Supabase from the managed catalog (curated seeds are reserved for demo mode).
  */
 export async function getCeremonyTemplates(
   filter?: CeremonyFilter,
   useDemoData = false
 ): Promise<CeremonyTemplate[]> {
-  let templates = DEFAULT_CEREMONY_TEMPLATES;
+  let templates: CeremonyTemplate[] = useDemoData ? DEFAULT_CEREMONY_TEMPLATES : [];
   if (!useDemoData) {
     try {
       const supabase = await createClient();
@@ -31,7 +31,8 @@ export async function getCeremonyTemplates(
 
       const { data, error } = await query;
 
-      if (!error && data && data.length > 0) {
+      if (error) throw error;
+      if (data) {
         const stored = data.map((item) => ({
           id: item.id,
           phase: item.phase,
@@ -46,21 +47,14 @@ export async function getCeremonyTemplates(
           orderIndex: item.order_index,
           isActive: item.is_active,
         }));
-        templates = [
-          ...new Map(
-            [...stored, ...DEFAULT_CEREMONY_TEMPLATES].map((item) => [
-              item.id,
-              item,
-            ])
-          ).values(),
-        ];
+        templates = stored;
       }
     } catch (err) {
       captureError(err, { action: "getCeremonyTemplates" });
+      throw err;
     }
   }
 
-  // Graceful fallback to versioned curated seeds
   if (filter?.phase) {
     templates = templates.filter((t) => t.phase === filter.phase);
   }

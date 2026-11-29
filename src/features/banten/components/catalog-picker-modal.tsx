@@ -171,25 +171,7 @@ export function CatalogPickerModal({
                     label: "Semua Kategori",
                     count: catalog.length,
                   },
-                  {
-                    id: "Paket Banten",
-                    label: "Paket Banten",
-                    count: catalog.filter((c) => c.itemType === "Paket Banten")
-                      .length,
-                  },
-                  {
-                    id: "Banten Satuan",
-                    label: "Banten Satuan",
-                    count: catalog.filter((c) => c.itemType === "Banten Satuan")
-                      .length,
-                  },
-                  {
-                    id: "Sarana Upakara",
-                    label: "Sarana Upakara",
-                    count: catalog.filter(
-                      (c) => c.itemType === "Sarana Upakara"
-                    ).length,
-                  },
+                  ...[...new Set(catalog.map((item) => item.itemType))].map((type) => ({ id: type, label: type, count: catalog.filter((item) => item.itemType === type).length })),
                 ]}
               />
 

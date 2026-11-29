@@ -12,6 +12,7 @@ import {
 } from "@/features/workspaces/validation";
 import { getPreviewBudgetItems } from "@/features/preview/preview-data";
 import type { Database } from "@/types/database";
+import { getBudgetTemplates } from "@/data/catalog-queries";
 import { DEMO_BUDGET_ITEMS, STARTER_BUDGET_TEMPLATES } from "./seeds";
 import { recordActivityLogAction } from "@/features/activity-logs/actions";
 import type {
@@ -840,7 +841,8 @@ export async function importStarterBudgetAction(
       .eq("wedding_id", weddingId)
       .is("deleted_at", null);
     if (existingError) return { success: false, error: existingError.message };
-    const missing = STARTER_BUDGET_TEMPLATES.filter(
+    const templates = await getBudgetTemplates();
+    const missing = templates.filter(
       (template) => !existing?.some((item) => item.title === template.title)
     );
     if (!missing.length) return { success: true, count: 0 };

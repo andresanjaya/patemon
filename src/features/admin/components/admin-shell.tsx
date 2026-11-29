@@ -12,12 +12,11 @@ import {
   ExternalLink,
   Menu,
   X,
-  User,
   LogOut,
-  FolderLock,
-  History,
+  ChevronDown,
 } from "lucide-react";
 import { signOutAction } from "@/features/auth/actions";
+import { MASTER_DATA } from "../master-data";
 
 interface AdminShellProps {
   adminEmail: string;
@@ -94,6 +93,35 @@ export function AdminShell({ adminEmail, role, children }: AdminShellProps) {
           className="flex flex-col space-y-1.5"
           aria-label="Navigasi Master Admin"
         >
+          {role === "superadmin" && (
+            <details
+              open={pathname.startsWith("/admin/master-data")}
+              className="group/master"
+            >
+              <summary className="flex min-h-[42px] cursor-pointer list-none items-center gap-3 rounded-[6px] px-3 py-2 text-xs font-medium text-[#c4c4ce] transition-colors group-open/master:text-white hover:bg-[#252528] hover:text-white [&::-webkit-details-marker]:hidden">
+                <Layers className="h-4 w-4 shrink-0 text-[#8a8a94]" />
+                <span className="flex-1">Master Data</span>
+                <ChevronDown className="h-3.5 w-3.5 transition-transform group-open/master:rotate-180" />
+              </summary>
+              <div className="mt-1 ml-5 space-y-1 border-l border-[#303034] pl-3">
+                {Object.entries(MASTER_DATA).map(([table, catalog]) => {
+                  const href = `/admin/master-data/${catalog.slug}`;
+                  const active = pathname === href;
+                  return (
+                    <Link
+                      key={table}
+                      href={href}
+                      onClick={() => isMobile && setIsDrawerOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-9 items-center rounded-[6px] px-3 py-2 text-xs transition-colors ${active ? "bg-[#28282b] font-semibold text-[#edc27b]" : "text-[#c4c4ce] hover:bg-[#252528] hover:text-white"}`}
+                    >
+                      {catalog.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </details>
+          )}
           {navItems.map((item) => {
             const Icon = item.icon;
             return (

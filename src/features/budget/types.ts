@@ -53,7 +53,7 @@ export interface BudgetItem {
 
 export interface BudgetItemTemplate {
   id: string;
-  category: BudgetCategory;
+  category: string;
   title: string;
   unit: string;
   defaultQty: number;

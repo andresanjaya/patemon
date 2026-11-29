@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, unstable_rethrow } from "next/navigation";
 import { CircleCheck, Info, TriangleAlert, CircleX } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "./alert";
@@ -142,20 +142,15 @@ function FeedbackItem({
   feedback,
   onClose,
 }: {
-  feedback: Feedback;
-  onClose: () => void;
+  feedback: Feedback & { id: number };
+  onClose: (id: number) => void;
 }) {
   const [paused, setPaused] = useState(false);
   useEffect(() => {
-    if (
-      paused ||
-      feedback.variant === "warning" ||
-      feedback.variant === "destructive"
-    )
-      return;
-    const timer = setTimeout(onClose, 6000);
+    if (paused) return;
+    const timer = setTimeout(() => onClose(feedback.id), 3000);
     return () => clearTimeout(timer);
-  }, [feedback.variant, onClose, paused]);
+  }, [feedback.id, onClose, paused]);
   return (
     <div
       className="pointer-events-auto"
@@ -164,7 +159,7 @@ function FeedbackItem({
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <ActionAlert {...feedback} onClose={onClose} />
+      <ActionAlert {...feedback} onClose={() => onClose(feedback.id)} />
     </div>
   );
 }
@@ -172,6 +167,9 @@ function FeedbackItem({
 export function ActionFeedback() {
   const [items, setItems] = useState<(Feedback & { id: number })[]>([]);
   const nextId = useRef(0);
+  const dismiss = useCallback((id: number) => {
+    setItems((current) => current.filter((entry) => entry.id !== id));
+  }, []);
   const pathname = usePathname();
   useEffect(() => {
     const handleFeedback = (event: Event) => {
@@ -199,17 +197,13 @@ export function ActionFeedback() {
   return (
     <section
       aria-label="Notifikasi tindakan"
-      className="pointer-events-none fixed right-4 bottom-4 left-4 z-[100] flex flex-col gap-3 sm:left-auto sm:w-96"
+      className="pointer-events-none fixed top-4 right-4 left-4 z-[100] flex flex-col gap-3 sm:left-auto sm:w-96"
     >
       {items.map((item) => (
         <FeedbackItem
           key={item.id}
           feedback={item}
-          onClose={() =>
-            setItems((current) =>
-              current.filter((entry) => entry.id !== item.id)
-            )
-          }
+          onClose={dismiss}
         />
       ))}
     </section>

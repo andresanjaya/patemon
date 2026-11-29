@@ -7,6 +7,7 @@ import { withoutSourceReference } from "@/lib/notes";
 
 import { FieldLabel, FieldGroup, Field } from "@/components/ui/field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { getCeremonyPhases } from "../plan-order";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -93,7 +94,8 @@ export function CeremonyOverviewGrid({
 
   // New ceremony form state
   const [newTitle, setNewTitle] = useState("");
-  const [newPhase, setNewPhase] = useState("Puncak Acara");
+  const phases = getCeremonyPhases(templates, items);
+  const [newPhase, setNewPhase] = useState(phases[0]);
   const [newDate, setNewDate] = useState("");
   const [newStartTime, setNewStartTime] = useState("");
   const [newEndTime, setNewEndTime] = useState("");
@@ -203,7 +205,7 @@ export function CeremonyOverviewGrid({
   const filteredItems = items.filter((item) => {
     const matchesPhase =
       selectedPhase === "Semua" ||
-      (item.phase || "Puncak Acara").toLowerCase() ===
+      (item.phase?.trim() || "Puncak Acara").toLowerCase() ===
         selectedPhase.toLowerCase();
     const matchesStatus =
       statusFilter === "all" || item.status === statusFilter;
@@ -259,7 +261,7 @@ export function CeremonyOverviewGrid({
         );
       case "confirmed":
         return (
-          <Badge variant="secondary" className="text-primary text-[10px]">
+          <Badge variant="info" className="text-[10px]">
             Terkonfirmasi
           </Badge>
         );
@@ -384,27 +386,11 @@ export function CeremonyOverviewGrid({
               label="Fase Upacara"
               options={[
                 { id: "Semua", label: "Semua Fase", count: items.length },
-                {
-                  id: "Persiapan",
-                  label: "Persiapan",
-                  count: items.filter(
-                    (i) => (i.phase || "").toLowerCase() === "persiapan"
-                  ).length,
-                },
-                {
-                  id: "Puncak Acara",
-                  label: "Puncak Acara",
-                  count: items.filter(
-                    (i) => (i.phase || "").toLowerCase() === "puncak acara"
-                  ).length,
-                },
-                {
-                  id: "Pasca Pawiwahan",
-                  label: "Pasca Pawiwahan",
-                  count: items.filter(
-                    (i) => (i.phase || "").toLowerCase() === "pasca pawiwahan"
-                  ).length,
-                },
+                ...phases.map((phase) => ({
+                  id: phase,
+                  label: phase,
+                  count: items.filter((item) => (item.phase?.trim() || "Puncak Acara").toLowerCase() === phase.toLowerCase()).length,
+                })),
               ]}
               value={selectedPhase}
               onChange={setSelectedPhase}
@@ -856,11 +842,7 @@ export function CeremonyOverviewGrid({
                           onChange={(e) => setNewPhase(e.target.value)}
                           className="border-input bg-background text-foreground w-full rounded-md border px-2.5"
                         >
-                          <option value="Persiapan">Persiapan</option>
-                          <option value="Puncak Acara">Puncak Acara</option>
-                          <option value="Pasca Pawiwahan">
-                            Pasca Pawiwahan
-                          </option>
+                          {phases.map((phase) => <option key={phase} value={phase}>{phase}</option>)}
                         </NativeSelect>
                       </Field>
 

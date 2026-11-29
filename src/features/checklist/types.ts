@@ -43,7 +43,7 @@ export interface TaskTemplate {
   id: string;
   phase: string;
   targetTimeline: string;
-  category: TaskCategory;
+  category: string;
   title: string;
   defaultPic: string;
   applicability: string;

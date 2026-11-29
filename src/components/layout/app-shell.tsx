@@ -4,7 +4,6 @@ import React, { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { Navbar } from "./navbar";
 import { Footer } from "./footer";
-import { FloatingNavbar } from "./floating-navbar";
 import "@/app/editorial-landing.css";
 
 interface AppShellProps {
@@ -32,16 +31,24 @@ function AppShellInner({ children }: AppShellProps) {
     return <>{children}</>;
   }
 
-  if (pathname === "/workspaces") {
+  // Auth pages use a dedicated distraction-free 2-side layout without navbar or footer
+  const isAuthRoute = Boolean(
+    pathname &&
+    (pathname === "/login" ||
+      pathname === "/register" ||
+      pathname === "/reset-password" ||
+      pathname === "/update-password")
+  );
+
+  if (isAuthRoute) {
     return (
       <div className="il-editorial bg-background text-foreground flex min-h-screen flex-col">
-        <FloatingNavbar solid />
-        <main className="flex-1 pt-28">{children}</main>
-        <Footer />
+        <main className="flex-1">{children}</main>
       </div>
     );
   }
 
+  // Shared marketing/account shell (/workspaces, /profile, /workspace/new, /pricing, /faq, etc.)
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
@@ -53,7 +60,8 @@ function AppShellInner({ children }: AppShellProps) {
 
 /**
  * AppShell separates the public marketing/auth layout from the workspace dashboard layout (Issue #77).
- * - Public routes, auth, pricing, terms, profile, and workspace creation retain the marketing Navbar and Footer.
+ * - Public routes, workspace list, pricing, terms, profile, and workspace creation use Navbar and Footer.
+ * - Auth routes render distraction-free without Navbar or Footer.
  * - Workspace routes (/workspace/[weddingId]/*) render children cleanly inside the Demo 10 WorkspaceShell.
  */
 export function AppShell(props: AppShellProps) {

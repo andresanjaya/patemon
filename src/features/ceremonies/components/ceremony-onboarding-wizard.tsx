@@ -9,7 +9,9 @@ import { withoutSourceReference } from "@/lib/notes";
 
 import { FieldLabel, FieldGroup, Field } from "@/components/ui/field";
 import { NativeSelect } from "@/components/ui/native-select";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { FormModal } from "@/components/ui/form-modal";
+import { getCeremonyPhases, movePlanItem } from "../plan-order";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -25,6 +27,7 @@ import {
   CalendarHeart,
   Loader2,
   Info,
+  GripVertical,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -91,29 +94,21 @@ export function CeremonyOnboardingWizard({
           }));
 
   const [items, setItems] = useState<CeremonyPlanItemInput[]>(initialItems);
+  const dragIndex = useRef<number | null>(null);
+  const phases = getCeremonyPhases(templates, items);
 
   // Custom ceremony modal/inline form state
   const [showAddCustom, setShowAddCustom] = useState(false);
   const [customTitle, setCustomTitle] = useState("");
-  const [customPhase, setCustomPhase] = useState("Puncak Acara");
+  const [customPhase, setCustomPhase] = useState(phases[0]);
   const [customPic, setCustomPic] = useState("");
 
   const handleMoveUp = (index: number) => {
-    if (index <= 0) return;
-    const newItems = [...items];
-    const temp = newItems[index - 1];
-    newItems[index - 1] = newItems[index];
-    newItems[index] = temp;
-    setItems(newItems.map((item, idx) => ({ ...item, orderIndex: idx + 1 })));
+    setItems((current) => movePlanItem(current, index, index - 1));
   };
 
   const handleMoveDown = (index: number) => {
-    if (index >= items.length - 1) return;
-    const newItems = [...items];
-    const temp = newItems[index + 1];
-    newItems[index + 1] = newItems[index];
-    newItems[index] = temp;
-    setItems(newItems.map((item, idx) => ({ ...item, orderIndex: idx + 1 })));
+    setItems((current) => movePlanItem(current, index, index + 1));
   };
 
   const handleRemove = (index: number) => {
@@ -373,16 +368,10 @@ export function CeremonyOnboardingWizard({
           </Field>
 
           {/* Add Custom Ceremony Form */}
-          {showAddCustom && (
-            <Card className="border-primary/30 bg-primary/5">
+          <FormModal open={showAddCustom} onClose={() => setShowAddCustom(false)} title="Tambah Prosesi Adat Baru" description="Tambahkan prosesi sesuai dresta keluarga ke rencana upacara.">
               <form onSubmit={handleAddCustomCeremony}>
                 <FieldGroup className="gap-4">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-sm font-semibold">
-                      Tambah Prosesi Adat Baru
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <CardContent className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2">
                     <Field>
                       <FieldLabel htmlFor="customTitle">
                         Nama Upacara <span className="text-destructive">*</span>
@@ -405,9 +394,7 @@ export function CeremonyOnboardingWizard({
                         onChange={(e) => setCustomPhase(e.target.value)}
                         className="border-input flex w-full rounded-md border bg-transparent px-3 py-1"
                       >
-                        <option value="Persiapan">Persiapan</option>
-                        <option value="Puncak Acara">Puncak Acara</option>
-                        <option value="Pasca Pawiwahan">Pasca Pawiwahan</option>
+                        {phases.map((phase) => <option key={phase} value={phase}>{phase}</option>)}
                       </NativeSelect>
                     </Field>
                     <Field>
@@ -437,8 +424,7 @@ export function CeremonyOnboardingWizard({
                   </CardFooter>
                 </FieldGroup>
               </form>
-            </Card>
-          )}
+          </FormModal>
 
           {/* Draggable/Reorderable Ceremony Cards */}
           <div className="space-y-3">
@@ -458,6 +444,14 @@ export function CeremonyOnboardingWizard({
                 <div
                   key={`${item.templateId || "custom"}-${index}`}
                   className="border-border bg-card hover:border-primary/30 flex flex-col gap-3 rounded-xl border p-4 shadow-xs transition-colors sm:flex-row sm:items-center sm:justify-between"
+                  onDragOver={(event) => { if (dragIndex.current !== null) { event.preventDefault(); event.dataTransfer.dropEffect = "move"; } }}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    if (dragIndex.current === null) return;
+                    const from = dragIndex.current;
+                    dragIndex.current = null;
+                    setItems((current) => movePlanItem(current, from, index));
+                  }}
                 >
                   <div className="flex items-start gap-3">
                     <div className="bg-primary/10 text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold">
@@ -517,6 +511,14 @@ export function CeremonyOnboardingWizard({
 
                   {/* Action Buttons: Move Up, Move Down, Delete */}
                   <div className="flex shrink-0 items-center gap-1.5 self-end sm:self-center">
+                    <Button type="button" variant="ghost" size="icon" draggable
+                      aria-label={`Seret ${item.title} untuk mengubah urutan`}
+                      title="Seret untuk mengubah urutan; gunakan tombol panah untuk keyboard"
+                      className="cursor-grab active:cursor-grabbing"
+                      onDragStart={(event) => { dragIndex.current = index; event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", String(index)); }}
+                      onDragEnd={() => { dragIndex.current = null; }}>
+                      <GripVertical className="size-4" />
+                    </Button>
                     <Button
                       variant="ghost"
                       size="sm"

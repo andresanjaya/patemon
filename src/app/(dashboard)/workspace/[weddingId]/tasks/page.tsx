@@ -1,3 +1,4 @@
+import { getTaskTemplates } from "@/data/catalog-queries";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getWorkspaceUser } from "@/features/workspaces/session";
@@ -31,10 +32,11 @@ async function TasksPageContent({ params, searchParams }: TasksPageProps) {
     notFound();
   }
 
-  const [tasks, ceremonyOptions, members] = await Promise.all([
+  const [tasks, ceremonyOptions, members, templates] = await Promise.all([
     getWeddingTasks(weddingId),
     getCeremonyOptions(weddingId),
     getWorkspaceMembers(weddingId),
+    getTaskTemplates(weddingId === "demo"),
   ]);
 
   const effectiveUserId = user?.id || (weddingId === "demo" ? "demo-u1" : null);
@@ -42,6 +44,7 @@ async function TasksPageContent({ params, searchParams }: TasksPageProps) {
   return (
     <div className="container mx-auto max-w-7xl p-6 lg:p-8">
       <TaskDashboard
+        templates={templates}
         weddingId={workspace.id}
         initialTasks={tasks}
         ceremonyOptions={ceremonyOptions}

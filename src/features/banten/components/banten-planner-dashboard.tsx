@@ -181,7 +181,6 @@ export function BantenPlannerDashboard({
     setItems((prev) =>
       prev.map((i) => (i.id === item.id ? { ...i, status: nextStatus } : i))
     );
-    router.refresh();
   };
 
   const handleDeleteItem = async (itemId: string) => {
@@ -209,7 +208,6 @@ export function BantenPlannerDashboard({
     );
     if (!result.success) return;
     setItems((prev) => prev.filter((i) => i.id !== itemId));
-    router.refresh();
   };
 
   const handleExportCSV = () => {
@@ -263,8 +261,8 @@ export function BantenPlannerDashboard({
       default:
         return (
           <Badge
-            variant="secondary"
-            className="text-[10px] text-amber-800 dark:text-amber-300"
+            variant="warning"
+            className="text-[10px]"
           >
             <AlertCircle className="mr-1 h-3 w-3" /> Dibutuhkan
           </Badge>
@@ -305,7 +303,7 @@ export function BantenPlannerDashboard({
         return (
           <Badge
             variant="outline"
-            className="border-orange-200 text-[10px] text-orange-600 dark:border-orange-900"
+            className="border-blue-200 bg-blue-50 text-[10px] text-blue-700 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200"
           >
             Pesan Vendor
           </Badge>
@@ -811,17 +809,15 @@ export function BantenPlannerDashboard({
       />
 
       {/* Cultural Guardrail Notice */}
-      <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-200">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-        <div className="leading-relaxed">
-          <p className="font-semibold">Pedoman Adat & Fleksibilitas Dresta</p>
-          <p className="mt-0.5 text-amber-700 dark:text-amber-300">
-            Penetapan jenis dan jumlah banten disesuaikan dengan dresta
-            keluarga, desa kala patra, dan arahan serati banten atau
-            pemangku/sulinggih setempat. Patemon tidak menetapkan aturan kaku
-            yang bersifat dogmatis.
-          </p>
-        </div>
+      <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-800 sm:items-center dark:text-amber-200">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 sm:mt-0 dark:text-amber-400" />
+        <p className="leading-snug">
+          <span className="font-semibold">Pedoman Adat &amp; Dresta:</span>{" "}
+          <span className="text-amber-700 dark:text-amber-300">
+            Jenis dan jumlah banten menyesuaikan dresta keluarga, desa kala
+            patra, serta arahan serati banten atau pemangku/sulinggih setempat.
+          </span>
+        </p>
       </div>
 
       {/* Unified Main List Container (Metronic Inventory Layout) */}

@@ -3,6 +3,7 @@
 import { hasWorkspaceWriteAccess } from "@/features/workspaces/write-access";
 
 import { revalidatePath } from "next/cache";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { captureError } from "@/lib/observability/logger";
 import { getWorkspaceEntitlement } from "@/features/payments/entitlements";
@@ -121,7 +122,7 @@ const DEMO_CEREMONIES: WeddingCeremony[] = [
 /**
  * Fetch all ceremonies planned for a specific wedding workspace.
  */
-export async function getWeddingCeremonies(
+async function readWeddingCeremonies(
   weddingId: string
 ): Promise<WeddingCeremony[]> {
   const cleanId = normalizeWorkspaceId(weddingId);
@@ -142,7 +143,7 @@ export async function getWeddingCeremonies(
 
     if (error || !data || data.length === 0) {
       // In preview / unpaid mode, show consistent sample ceremony data (Issue #113)
-      const entitlement = await getWorkspaceEntitlement(cleanId, supabase);
+      const entitlement = await getWorkspaceEntitlement(cleanId);
       if (!entitlement.isPaid) {
         return getPreviewCeremonies(cleanId);
       }
@@ -169,6 +170,14 @@ export async function getWeddingCeremonies(
     captureError(err, { action: "getWeddingCeremonies", weddingId });
     return [];
   }
+}
+
+const getCachedWeddingCeremonies = cache(readWeddingCeremonies);
+
+export async function getWeddingCeremonies(
+  weddingId: string
+): Promise<WeddingCeremony[]> {
+  return getCachedWeddingCeremonies(weddingId);
 }
 
 /**

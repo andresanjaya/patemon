@@ -1,5 +1,7 @@
 "use client";
 
+import type { VendorTemplate } from "../types";
+
 import { WorkspaceActionButton } from "@/features/workspaces/components/workspace-action-button";
 
 import { useWorkspace } from "@/features/workspaces/context/workspace-context";
@@ -10,10 +12,11 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, X, Sparkles, CheckSquare, Square } from "lucide-react";
-import { STARTER_VENDOR_TEMPLATES, getCategoryInfo } from "../seeds";
+import { getCategoryInfo } from "../seeds";
 import { importStarterVendorsAction } from "../actions";
 
 interface VendorStarterModalProps {
+  templates: VendorTemplate[];
   weddingId: string;
   isOpen: boolean;
   onClose: () => void;
@@ -23,6 +26,7 @@ interface VendorStarterModalProps {
 }
 
 export function VendorStarterModal({
+  templates,
   weddingId,
   isOpen,
   onClose,
@@ -33,7 +37,7 @@ export function VendorStarterModal({
   const workspaceCtx = useWorkspace();
 
   const [selectedIds, setSelectedIds] = useState<string[]>(
-    STARTER_VENDOR_TEMPLATES.map((t) => t.id)
+    templates.map((t) => t.id)
   );
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -47,10 +51,10 @@ export function VendorStarterModal({
   };
 
   const toggleAll = () => {
-    if (selectedIds.length === STARTER_VENDOR_TEMPLATES.length) {
+    if (selectedIds.length === templates.length) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(STARTER_VENDOR_TEMPLATES.map((t) => t.id));
+      setSelectedIds(templates.map((t) => t.id));
     }
   };
 
@@ -127,7 +131,7 @@ export function VendorStarterModal({
             onClick={toggleAll}
             className="h-7 text-xs"
           >
-            {selectedIds.length === STARTER_VENDOR_TEMPLATES.length ? (
+            {selectedIds.length === templates.length ? (
               <>
                 <CheckSquare className="text-primary mr-1.5 h-3.5 w-3.5" />
                 Batal Pilih Semua
@@ -135,7 +139,7 @@ export function VendorStarterModal({
             ) : (
               <>
                 <Square className="text-muted-foreground mr-1.5 h-3.5 w-3.5" />
-                Pilih Semua ({STARTER_VENDOR_TEMPLATES.length})
+                Pilih Semua ({templates.length})
               </>
             )}
           </Button>
@@ -151,7 +155,7 @@ export function VendorStarterModal({
           {error && <ActionAlert variant="destructive" message={error} />}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {STARTER_VENDOR_TEMPLATES.map((tpl) => {
+            {templates.map((tpl) => {
               const isSelected = selectedIds.includes(tpl.id);
               const catInfo = getCategoryInfo(tpl.category);
 

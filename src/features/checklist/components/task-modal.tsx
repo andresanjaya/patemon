@@ -21,7 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { Loader2, X, User, UserCheck, HelpCircle } from "lucide-react";
 import { createTaskAction, updateTaskAction } from "../actions";
-import { CATEGORY_OPTIONS } from "../seeds";
+import { getCategoryLabel } from "../seeds";
 import type { WorkspaceMember } from "@/features/members/types";
 import type {
   WeddingTask,
@@ -31,6 +31,7 @@ import type {
 } from "../types";
 
 interface TaskModalProps {
+  categories: string[];
   weddingId: string;
   isOpen: boolean;
   onClose: () => void;
@@ -41,6 +42,7 @@ interface TaskModalProps {
 }
 
 export function TaskModal({
+  categories,
   weddingId,
   isOpen,
   onClose,
@@ -56,7 +58,7 @@ export function TaskModal({
 
   const [title, setTitle] = useState(taskToEdit?.title || "");
   const [description, setDescription] = useState(taskToEdit?.description || "");
-  const [category, setCategory] = useState(taskToEdit?.category || "adat");
+  const [category, setCategory] = useState(taskToEdit?.category || categories[0] || "");
   const [priority, setPriority] = useState<TaskPriority>(
     taskToEdit?.priority || "medium"
   );
@@ -440,11 +442,12 @@ export function TaskModal({
                     </FieldLabel>
                     <NativeSelect
                       id="task-category"
+                      required
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
                       className="border-input bg-background text-foreground w-full rounded-md border px-2.5"
                     >
-                      {CATEGORY_OPTIONS.map((cat) => (
+                      {categories.map((id) => ({ id, label: getCategoryLabel(id) })).map((cat) => (
                         <option key={cat.id} value={cat.id}>
                           {cat.label}
                         </option>

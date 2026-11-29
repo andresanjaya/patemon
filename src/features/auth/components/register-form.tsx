@@ -87,24 +87,132 @@ export function RegisterForm({ initialError }: RegisterFormProps) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Error Alert */}
       {activeError && (
         <ActionAlert variant="destructive" message={activeError} />
       )}
 
+      {/* Form */}
+      <form action={formAction} className="space-y-3.5">
+        <FieldGroup className="gap-3">
+          <Field>
+            <FieldLabel htmlFor="fullName">Nama Lengkap</FieldLabel>
+            <div className="relative">
+              <User className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+              <Input
+                id="fullName"
+                name="fullName"
+                type="text"
+                placeholder="I Made Dharma"
+                required
+                className="h-9 pl-9"
+                autoComplete="name"
+              />
+            </div>
+          </Field>
+
+          <Field>
+            <FieldLabel htmlFor="email">Alamat Email</FieldLabel>
+            <div className="relative">
+              <Mail className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="nama@email.com"
+                required
+                className="h-9 pl-9"
+                autoComplete="email"
+              />
+            </div>
+          </Field>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field>
+              <FieldLabel htmlFor="password">Kata Sandi</FieldLabel>
+              <div className="relative">
+                <Lock className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  placeholder="Min. 6 karakter"
+                  required
+                  minLength={6}
+                  className="h-9 pl-9"
+                  autoComplete="new-password"
+                />
+              </div>
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor="confirmPassword">
+                Konfirmasi Sandi
+              </FieldLabel>
+              <div className="relative">
+                <Lock className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+                <Input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type="password"
+                  placeholder="Ulangi sandi"
+                  required
+                  minLength={6}
+                  className="h-9 pl-9"
+                  autoComplete="new-password"
+                />
+              </div>
+            </Field>
+          </div>
+
+          <Button
+            type="submit"
+            size="lg"
+            className="h-9 w-full gap-2 font-semibold"
+            disabled={isPending || isGoogleLoading}
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Mendaftarkan...
+              </>
+            ) : (
+              <>
+                Buat Akun Patemon
+                <ArrowRight className="h-4 w-4" />
+              </>
+            )}
+          </Button>
+        </FieldGroup>
+      </form>
+
+      <div className="relative flex items-center justify-center">
+        <div className="absolute inset-0 flex items-center">
+          <span className="border-border w-full border-t" />
+        </div>
+        <span className="text-muted-foreground relative bg-white px-3 text-[11px] font-medium tracking-wider uppercase">
+          atau daftar dengan
+        </span>
+      </div>
+
       {/* Google OAuth Button */}
       <Button
         type="button"
         variant="outline"
-        className="border-border w-full gap-2"
+        size="lg"
+        className="border-border text-foreground hover:bg-muted/50 h-9 w-full gap-2 bg-white"
         onClick={handleGoogleSignup}
         disabled={isPending || isGoogleLoading}
       >
         {isGoogleLoading ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
-          <svg className="h-4 w-4" viewBox="0 0 24 24">
+          <svg
+            data-brand-icon="true"
+            className="h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+          >
             <path
               fill="#4285F4"
               d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -125,102 +233,6 @@ export function RegisterForm({ initialError }: RegisterFormProps) {
         )}
         Daftar dengan Google
       </Button>
-
-      <div className="relative flex items-center justify-center">
-        <div className="absolute inset-0 flex items-center">
-          <span className="border-border w-full border-t" />
-        </div>
-        <span className="bg-card text-muted-foreground relative px-3 text-xs tracking-wider uppercase">
-          atau isi formulir
-        </span>
-      </div>
-
-      {/* Form */}
-      <form action={formAction} className="space-y-4">
-        <FieldGroup className="gap-4">
-          <Field>
-            <FieldLabel htmlFor="fullName">Nama Lengkap</FieldLabel>
-            <div className="relative">
-              <User className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-              <Input
-                id="fullName"
-                name="fullName"
-                type="text"
-                placeholder="I Made Dharma"
-                required
-                className="pl-9"
-                autoComplete="name"
-              />
-            </div>
-          </Field>
-
-          <Field>
-            <FieldLabel htmlFor="email">Alamat Email</FieldLabel>
-            <div className="relative">
-              <Mail className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="nama@email.com"
-                required
-                className="pl-9"
-                autoComplete="email"
-              />
-            </div>
-          </Field>
-
-          <Field>
-            <FieldLabel htmlFor="password">Kata Sandi</FieldLabel>
-            <div className="relative">
-              <Lock className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                placeholder="Minimal 6 karakter"
-                required
-                minLength={6}
-                className="pl-9"
-                autoComplete="new-password"
-              />
-            </div>
-          </Field>
-
-          <Field>
-            <FieldLabel htmlFor="confirmPassword">
-              Konfirmasi Kata Sandi
-            </FieldLabel>
-            <div className="relative">
-              <Lock className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-              <Input
-                id="confirmPassword"
-                name="confirmPassword"
-                type="password"
-                placeholder="Ulangi kata sandi"
-                required
-                minLength={6}
-                className="pl-9"
-                autoComplete="new-password"
-              />
-            </div>
-          </Field>
-
-          <Button type="submit" className="w-full gap-2" disabled={isPending}>
-            {isPending ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Mendaftarkan...
-              </>
-            ) : (
-              <>
-                Buat Akun Patemon
-                <ArrowRight className="h-4 w-4" />
-              </>
-            )}
-          </Button>
-        </FieldGroup>
-      </form>
     </div>
   );
 }

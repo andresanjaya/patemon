@@ -21,11 +21,12 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { Loader2, X, Store, CheckCircle2 } from "lucide-react";
 import { createVendorAction, updateVendorAction } from "../actions";
-import { VENDOR_CATEGORIES, VENDOR_STATUS_CONFIG } from "../seeds";
+import { getCategoryInfo, VENDOR_STATUS_CONFIG } from "../seeds";
 import { formatRupiah } from "@/features/workspaces/validation";
 import type { Vendor, VendorStatus } from "../types";
 
 interface VendorModalProps {
+  categories: string[];
   weddingId: string;
   isOpen: boolean;
   onClose: () => void;
@@ -34,6 +35,7 @@ interface VendorModalProps {
 }
 
 export function VendorModal({
+  categories,
   weddingId,
   isOpen,
   onClose,
@@ -47,7 +49,7 @@ export function VendorModal({
 
   const [name, setName] = useState(vendorToEdit?.name || "");
   const [category, setCategory] = useState(
-    vendorToEdit?.category || "banten_serati"
+    vendorToEdit?.category || categories[0] || ""
   );
   const [contactPerson, setContactPerson] = useState(
     vendorToEdit?.contactPerson || ""
@@ -318,11 +320,12 @@ export function VendorModal({
                     </FieldLabel>
                     <NativeSelect
                       id="vendor-category"
+                      required
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
                       className="border-input bg-background text-foreground w-full rounded-md border px-2.5"
                     >
-                      {VENDOR_CATEGORIES.map((cat) => (
+                      {categories.map((id) => ({ ...getCategoryInfo(id), id })).map((cat) => (
                         <option key={cat.id} value={cat.id}>
                           {cat.name}
                         </option>

@@ -10,13 +10,13 @@ import { UpdatePasswordForm } from "@/features/auth/components/update-password-f
 
 export default function UpdatePasswordPage() {
   return (
-    <div className="container mx-auto flex min-h-[calc(100vh-14rem)] max-w-md items-center justify-center px-4 py-12">
-      <Card className="border-border/80 w-full shadow-md">
+    <div className="container mx-auto flex min-h-screen max-w-md items-center justify-center px-4 py-12">
+      <Card className="w-full rounded-2xl border-[#d5d9ca] bg-white shadow-md">
         <CardHeader className="pb-4 text-center">
-          <div className="bg-primary/10 text-primary mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#233f36]/10 text-[#233f36]">
             <LockKeyhole className="h-6 w-6" />
           </div>
-          <CardTitle className="text-2xl font-bold">
+          <CardTitle className="font-editorial text-2xl font-bold text-[#233f36]">
             Atur Ulang Kata Sandi
           </CardTitle>
           <CardDescription>

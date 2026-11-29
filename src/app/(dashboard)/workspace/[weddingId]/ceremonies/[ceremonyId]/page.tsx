@@ -1,3 +1,5 @@
+import { getCeremonyTemplates } from "@/features/ceremonies/queries";
+import { getCeremonyPhases } from "@/features/ceremonies/plan-order";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getWorkspaceUser } from "@/features/workspaces/session";
@@ -27,7 +29,7 @@ async function CeremonyDetailContent({ params }: CeremonyDetailPageProps) {
     notFound();
   }
 
-  const ceremony = await getCeremonyById(weddingId, ceremonyId);
+  const [ceremony, templates] = await Promise.all([getCeremonyById(weddingId, ceremonyId), getCeremonyTemplates(undefined, weddingId === "demo")]);
 
   if (!ceremony) {
     notFound();
@@ -39,6 +41,7 @@ async function CeremonyDetailContent({ params }: CeremonyDetailPageProps) {
       <CeremonyDetailHeader
         weddingId={workspace.id}
         ceremony={ceremony}
+        phases={getCeremonyPhases(templates, [ceremony])}
         userRole={role}
         workspaceName={workspace.coupleNames}
       />

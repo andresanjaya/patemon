@@ -1,42 +1,173 @@
-import * as React from "react";
-import { ChevronDownIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+"use client";
 
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "./select";
+
+type Option = {
+  value: string;
+  label: string;
+  disabled: boolean;
+  group?: string;
+};
+
+function optionsFromChildren(
+  children: React.ReactNode,
+  group?: string
+): Option[] {
+  return React.Children.toArray(children).flatMap((child) => {
+    if (
+      !React.isValidElement<
+        React.ComponentProps<"option"> & { label?: string }
+      >(child)
+    )
+      return [];
+    if (child.type === "option" || child.type === NativeSelectOption) {
+      const label = React.Children.toArray(child.props.children).join("");
+      return [
+        {
+          value: String(child.props.value ?? label),
+          label,
+          disabled: Boolean(child.props.disabled),
+          group,
+        },
+      ];
+    }
+    return optionsFromChildren(
+      child.props.children,
+      child.props.label ?? group
+    );
+  });
+}
+
+// Keep native submission and validation while all forms share the shadcn menu.
 function NativeSelect({
   className,
   wrapLabel,
+  children,
+  onChange,
+  value,
+  defaultValue,
+  ref,
   ...props
 }: React.ComponentProps<"select"> & { wrapLabel?: string }) {
+  const options = optionsFromChildren(children);
+  const initial = String(defaultValue ?? options[0]?.value ?? "");
+  const [current, setCurrent] = React.useState(initial);
+  const [validationMessage, setValidationMessage] = React.useState("");
+  const errorId = React.useId();
+  const nativeRef = React.useRef<HTMLSelectElement>(null);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  React.useImperativeHandle(ref, () => nativeRef.current!, []);
+  React.useEffect(() => {
+    const form = nativeRef.current?.form;
+    const reset = () => {
+      setCurrent(initial);
+      setValidationMessage("");
+    };
+    form?.addEventListener("reset", reset);
+    return () => form?.removeEventListener("reset", reset);
+  }, [initial]);
+  const selected = String(value ?? current);
+  const selectedOption = options.find((option) => option.value === selected);
+
   return (
-    <div
-      data-slot="native-select-wrapper"
-      className="group/native-select has-[select:focus-visible]:ring-ring relative min-w-0 has-[select:disabled]:opacity-50 has-[select:focus-visible]:rounded-lg has-[select:focus-visible]:ring-2"
-    >
-      {wrapLabel && (
-        <span
-          aria-hidden="true"
+    <div data-slot="native-select-wrapper" className="relative min-w-0">
+      <select
+        {...props}
+        id={undefined}
+        ref={nativeRef}
+        value={value}
+        defaultValue={defaultValue}
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={(event) => {
+          setCurrent(event.target.value);
+          setValidationMessage("");
+          onChange?.(event);
+        }}
+        onInvalid={(event) => {
+          event.preventDefault();
+          props.onInvalid?.(event);
+          setValidationMessage(event.currentTarget.validationMessage);
+          triggerRef.current?.focus();
+        }}
+      >
+        {children}
+      </select>
+      <Select
+        value={JSON.stringify(selected)}
+        disabled={props.disabled}
+        onValueChange={(encoded) => {
+          const select = nativeRef.current;
+          if (!select) return;
+          select.value = JSON.parse(encoded) as string;
+          setCurrent(select.value);
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        }}
+      >
+        <SelectTrigger
+          ref={triggerRef}
+          id={props.id}
+          aria-label={props["aria-label"]}
+          aria-labelledby={props["aria-labelledby"]}
+          aria-describedby={
+            [props["aria-describedby"], validationMessage ? errorId : undefined]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
+          aria-invalid={validationMessage ? true : props["aria-invalid"]}
+          aria-required={props.required}
           className={cn(
-            "border-input bg-background text-foreground block rounded-lg border px-3 py-2 text-sm shadow-xs",
+            "bg-background h-10 w-full rounded-lg px-3 text-base shadow-xs md:text-sm",
             className,
-            "h-auto min-h-6 pr-7 [overflow-wrap:anywhere] whitespace-normal"
+            wrapLabel && "h-auto min-h-6 text-left whitespace-normal"
           )}
         >
-          {wrapLabel}
-        </span>
+          <SelectValue>
+            {wrapLabel ?? selectedOption?.label ?? selected}
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent
+          position="popper"
+          align="start"
+          className="border-border bg-popover z-[110] rounded-xl border p-1.5 shadow-lg"
+        >
+          {Array.from(new Set(options.map((option) => option.group))).map(
+            (group) => (
+              <SelectGroup key={group ?? "ungrouped"}>
+                {group && <SelectLabel>{group}</SelectLabel>}
+                {options
+                  .filter((option) => option.group === group)
+                  .map((option) => (
+                    <SelectItem
+                      key={option.value}
+                      value={JSON.stringify(option.value)}
+                      disabled={option.disabled}
+                      className="focus:bg-accent data-[state=checked]:bg-accent rounded-lg px-2.5 py-2 pr-8 text-sm"
+                    >
+                      {option.label}
+                    </SelectItem>
+                  ))}
+              </SelectGroup>
+            )
+          )}
+        </SelectContent>
+      </Select>
+      {validationMessage && (
+        <p id={errorId} role="alert" className="text-destructive mt-1 text-sm">
+          {validationMessage}
+        </p>
       )}
-      <select
-        data-slot="native-select"
-        className={cn(
-          "border-input bg-background text-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 h-10 w-full min-w-0 appearance-none rounded-lg border px-3 py-2 pr-9 text-base shadow-xs outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed md:text-sm [&>option]:bg-[Canvas] [&>option]:text-[CanvasText]",
-          className,
-          wrapLabel && "absolute inset-0 h-full cursor-pointer opacity-0"
-        )}
-        {...props}
-      />
-      <ChevronDownIcon
-        aria-hidden="true"
-        className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2"
-      />
     </div>
   );
 }

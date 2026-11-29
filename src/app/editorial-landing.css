@@ -8,35 +8,35 @@
 
 .il-editorial { --paper: #f5f2e7; --ink: #243d33; --muted: #e9e6da; --editorial-muted: #3f4c40; --primary: #e4c874; --primary-foreground: #233f36; --foreground: #243d33; --background: #f5f2e7; --accent: #dedbce; --accent-foreground: #243d33; --sage: #e4c874; --olive: #233f36; --line: #d5d9ca; --serif: var(--font-playfair), Georgia, serif; --photo: url(/images/landing/bali.jpg); position: relative; }
 
-.il-editorial * { box-sizing: border-box; }
+:where(.il-editorial) * { box-sizing: border-box; }
 
 .il-editorial { scroll-behavior: smooth; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; margin: 0px; scroll-padding-top: 30px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 
-.il-editorial a:not(.group\/button) { color: inherit; text-decoration: none; }
+:where(.il-editorial) a:not(.group\/button) { color: inherit; text-decoration: none; }
 
-.il-editorial button, .il-editorial select { font: inherit; }
+:where(.il-editorial) button, :where(.il-editorial) select { font: inherit; }
 
-.il-editorial button, .il-editorial a, .il-editorial select, .il-editorial summary { -webkit-tap-highlight-color: transparent; }
+:where(.il-editorial) button, :where(.il-editorial) a, :where(.il-editorial) select, :where(.il-editorial) summary { -webkit-tap-highlight-color: transparent; }
 
-.il-editorial button { cursor: pointer; }
+:where(.il-editorial) button { cursor: pointer; }
 
-.il-editorial button:focus-visible, .il-editorial a:focus-visible, .il-editorial select:focus-visible, .il-editorial summary:focus-visible { outline-offset: 5px; outline: rgb(145, 177, 133) solid 3px; }
+:where(.il-editorial) button:focus-visible, :where(.il-editorial) a:focus-visible, :where(.il-editorial) select:focus-visible, :where(.il-editorial) summary:focus-visible { outline-offset: 5px; outline: rgb(145, 177, 133) solid 3px; }
 
-.il-editorial h1, .il-editorial h2, .il-editorial h3, .il-editorial p { margin: 0px; }
+:where(.il-editorial) h1, :where(.il-editorial) h2, :where(.il-editorial) h3, :where(.il-editorial) p { margin: 0px; }
 
-.il-editorial h1, .il-editorial h2, .il-editorial h3 { font-weight: 400; }
+:where(.il-editorial) h1, :where(.il-editorial) h2, :where(.il-editorial) h3 { font-weight: 400; }
 
-.il-editorial h2 { letter-spacing: -2.5px; font-size: clamp(40px, 4.2vw, 64px); line-height: 1.05; }
+:where(.il-editorial) h2 { letter-spacing: -2.5px; font-size: clamp(40px, 4.2vw, 64px); line-height: 1.05; }
 
-.il-editorial em { font-family: var(--serif); font-weight: 400; }
+:where(.il-editorial) em { font-family: var(--serif); font-weight: 400; }
 
-.il-editorial p { line-height: 1.65; }
+:where(.il-editorial) p { line-height: 1.65; }
 
-.il-editorial img { max-width: 100%; display: block; }
+:where(.il-editorial) img { max-width: 100%; display: block; }
 
-.il-editorial button:not([data-slot="button"]) { color: inherit; }
+:where(.il-editorial) button:not([data-slot="button"]) { color: inherit; }
 
-.il-editorial svg { fill: none !important; stroke: currentColor; stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; max-width: 24px; max-height: 24px; display: inline-block; vertical-align: middle; }
+:where(.il-editorial) svg:not([data-brand-icon]) { fill: none !important; stroke: currentColor; stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; max-width: 24px; max-height: 24px; display: inline-block; vertical-align: middle; }
 
 .il-editorial .wrap { max-width: 1200px; margin: auto; padding: 0px 48px; }
 

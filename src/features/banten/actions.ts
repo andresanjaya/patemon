@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { captureError } from "@/lib/observability/logger";
+import { getCurrentUser } from "@/features/workspaces/session";
 import {
   checkFeatureAccess,
   getWorkspaceEntitlement,
@@ -254,7 +255,12 @@ export async function verifyBantenWritePermission(weddingId: string): Promise<{
     };
   }
 
-  const entitlement = await checkFeatureAccess(weddingId, "edit");
+  const [entitlement, user, supabase] = await Promise.all([
+    checkFeatureAccess(weddingId, "edit"),
+    getCurrentUser(),
+    createClient(),
+  ]);
+
   if (!entitlement.allowed) {
     return {
       allowed: false,
@@ -264,11 +270,6 @@ export async function verifyBantenWritePermission(weddingId: string): Promise<{
     };
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
   if (!user) {
     return {
       allowed: false,
@@ -276,12 +277,23 @@ export async function verifyBantenWritePermission(weddingId: string): Promise<{
     };
   }
 
-  const { data: member } = await supabase
-    .from("wedding_members")
-    .select("role, status")
-    .eq("wedding_id", weddingId)
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const [{ data: member }, profileResult] = await Promise.all([
+    supabase
+      .from("wedding_members")
+      .select("role, status")
+      .eq("wedding_id", weddingId)
+      .eq("user_id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("profiles")
+      .select("full_name, email")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(
+        (res) => res,
+        () => ({ data: null })
+      ),
+  ]);
 
   if (!member || member.status !== "active") {
     return {
@@ -299,19 +311,11 @@ export async function verifyBantenWritePermission(weddingId: string): Promise<{
   }
 
   let userName = user.user_metadata?.full_name || "Anggota Panitia";
-  try {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("full_name, email")
-      .eq("id", user.id)
-      .maybeSingle();
-    if (profile?.full_name) {
-      userName = profile.full_name;
-    } else if (profile?.email) {
-      userName = profile.email.split("@")[0];
-    }
-  } catch {
-    // Keep fallback
+  const profile = profileResult?.data;
+  if (profile?.full_name) {
+    userName = profile.full_name;
+  } else if (profile?.email) {
+    userName = profile.email.split("@")[0];
   }
 
   return {
@@ -357,7 +361,7 @@ export async function getWeddingBantenItems(
 
     if (error || !data || data.length === 0) {
       // In preview / unpaid mode, show consistent sample banten data (Issue #113)
-      const entitlement = await getWorkspaceEntitlement(cleanId, supabase);
+      const entitlement = await getWorkspaceEntitlement(cleanId);
       if (!entitlement.isPaid) {
         return getPreviewBantenItems(cleanId);
       }

@@ -47,6 +47,7 @@ import {
 } from "@/features/workspaces/components/dashboard-page-header";
 
 interface CeremonyDetailHeaderProps {
+  phases: string[];
   weddingId: string;
   ceremony: CeremonyDetail;
   userRole: WorkspaceRole;
@@ -54,6 +55,7 @@ interface CeremonyDetailHeaderProps {
 }
 
 export function CeremonyDetailHeader({
+  phases,
   weddingId,
   ceremony,
   userRole,
@@ -258,8 +260,7 @@ export function CeremonyDetailHeader({
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge
-                variant="outline"
-                className="text-primary border-primary/30"
+                variant="purple"
               >
                 Fase {ceremony.phase || "Puncak Acara"}
               </Badge>
@@ -470,9 +471,7 @@ export function CeremonyDetailHeader({
                       onChange={(e) => setEditPhase(e.target.value)}
                       className="border-input bg-background h-10 w-full rounded-md border px-3 text-sm"
                     >
-                      <option value="Persiapan">Persiapan</option>
-                      <option value="Puncak Acara">Puncak Acara</option>
-                      <option value="Pasca Pawiwahan">Pasca Pawiwahan</option>
+                      {phases.map((phase) => <option key={phase} value={phase}>{phase}</option>)}
                     </NativeSelect>
                   </Field>
 

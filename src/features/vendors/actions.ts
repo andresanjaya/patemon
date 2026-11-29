@@ -1,5 +1,7 @@
 "use server";
 
+import { getVendorTemplates } from "@/data/catalog-queries";
+
 import { hasWorkspaceWriteAccess } from "@/features/workspaces/write-access";
 
 import { revalidatePath } from "next/cache";
@@ -478,15 +480,7 @@ export async function importStarterVendorsAction(
   weddingId: string,
   templateIds?: string[]
 ): Promise<{ success: boolean; count?: number; error?: string }> {
-  const templatesToImport =
-    templateIds && templateIds.length > 0
-      ? STARTER_VENDOR_TEMPLATES.filter((t) => templateIds.includes(t.id))
-      : STARTER_VENDOR_TEMPLATES;
-
-  if (weddingId === "demo") {
-    return { success: true, count: templatesToImport.length };
-  }
-
+  if (weddingId === "demo") return { success: true, count: templateIds?.length ?? STARTER_VENDOR_TEMPLATES.length };
   try {
     const supabase = await createClient();
     const {
@@ -502,6 +496,9 @@ export async function importStarterVendorsAction(
           "Akses hanya lihat. Hubungi pemilik ruang kerja untuk meminta peran Editor.",
       };
     }
+    const templates = await getVendorTemplates();
+    const templatesToImport = templateIds?.length ? templates.filter((template) => templateIds.includes(template.id)) : templates;
+    if (!templatesToImport.length) return { success: false, error: "Tidak ada template vendor yang dipilih." };
     const { data: existing, error: existingError } = await supabase
       .from("vendors")
       .select("name")

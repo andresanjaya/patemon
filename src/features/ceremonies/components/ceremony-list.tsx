@@ -97,7 +97,7 @@ export function CeremonyList({
         );
       case "confirmed":
         return (
-          <Badge variant="secondary" className="text-primary text-[10px]">
+          <Badge variant="info" className="text-[10px]">
             Terkonfirmasi
           </Badge>
         );

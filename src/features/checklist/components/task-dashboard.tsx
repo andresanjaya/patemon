@@ -1,5 +1,7 @@
 "use client";
 
+import type { TaskTemplate } from "../types";
+
 import { WorkspaceActionButton } from "@/features/workspaces/components/workspace-action-button";
 
 import { confirmAction } from "@/components/ui/action-confirmation";
@@ -46,7 +48,6 @@ import { downloadCSV } from "@/lib/csv-export";
 import { formatTasksToCSV } from "@/features/exports/formatters";
 import type { WorkspaceMember } from "@/features/members/types";
 import {
-  CATEGORY_OPTIONS,
   getCategoryLabel,
   getPriorityBadgeClass,
   getPriorityLabel,
@@ -82,6 +83,7 @@ const UpgradePromptModal = dynamic(() =>
 );
 
 interface TaskDashboardProps {
+  templates: TaskTemplate[];
   weddingId: string;
   initialTasks: WeddingTask[];
   ceremonyOptions: CeremonyOption[];
@@ -96,6 +98,7 @@ interface TaskDashboardProps {
 type GroupByMode = "category" | "status" | "timeline" | "none";
 
 export function TaskDashboard({
+  templates,
   weddingId,
   initialTasks,
   ceremonyOptions,
@@ -121,6 +124,7 @@ export function TaskDashboard({
 
   const isReadOnly = !isPreview && userRole === "viewer";
   const [tasks, setTasks] = useState<WeddingTask[]>(initialTasks);
+  const categoryOptions = useMemo(() => [...new Set([...templates.map((template) => template.category), ...tasks.map((row) => row.category)])].map((category) => ({ id: category, label: getCategoryLabel(category) })), [templates, tasks]);
   const [, startTransition] = useTransition();
 
   // Top View Mode: Semua Tugas vs Tugas Saya
@@ -421,7 +425,7 @@ export function TaskDashboard({
 
     if (groupBy === "category") {
       const map = new Map<string, WeddingTask[]>();
-      CATEGORY_OPTIONS.forEach((cat) => map.set(cat.id, []));
+      categoryOptions.forEach((cat) => map.set(cat.id, []));
 
       filteredTasks.forEach((t) => {
         const catKey = t.category || "umum";
@@ -502,7 +506,7 @@ export function TaskDashboard({
     }
 
     return [{ groupTitle: "Daftar Tugas", tasks: filteredTasks }];
-  }, [filteredTasks, groupBy, todayStr]);
+  }, [filteredTasks, groupBy, todayStr, categoryOptions]);
 
   const pagination = useTablePagination(
     groupedTasks.flatMap((group) => group.tasks),
@@ -1108,7 +1112,7 @@ export function TaskDashboard({
                 label="Kategori"
                 options={[
                   { id: "all", label: "Semua Kategori", count: tasks.length },
-                  ...CATEGORY_OPTIONS.map((c) => ({
+                  ...categoryOptions.map((c) => ({
                     id: c.id,
                     label: c.label,
                     count: tasks.filter((t) => t.category === c.id).length,
@@ -1513,6 +1517,7 @@ export function TaskDashboard({
       {/* Task Modal (Create & Edit) */}
       {isTaskModalOpen && (
         <TaskModal
+          categories={categoryOptions.map((option) => option.id)}
           weddingId={weddingId}
           isOpen={isTaskModalOpen}
           onClose={() => {
@@ -1529,6 +1534,7 @@ export function TaskDashboard({
       {/* Template Picker Modal */}
       {isTemplateModalOpen && (
         <TaskTemplatePickerModal
+          templates={templates}
           weddingId={weddingId}
           isOpen={isTemplateModalOpen}
           onClose={() => setIsTemplateModalOpen(false)}

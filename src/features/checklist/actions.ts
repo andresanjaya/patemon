@@ -14,6 +14,7 @@ import {
 import { getPreviewTasks } from "@/features/preview/preview-data";
 import { DEMO_MEMBERS } from "@/features/members/types";
 import type { Database } from "@/types/database";
+import { getTaskTemplates } from "@/data/catalog-queries";
 import { DEMO_TASKS, STARTER_TASK_TEMPLATES } from "./seeds";
 import { recordActivityLogAction } from "@/features/activity-logs/actions";
 import type {
@@ -814,19 +815,7 @@ export async function importStarterTasksAction(
   weddingId: string,
   templateIds?: string[]
 ): Promise<{ success: boolean; count?: number; error?: string }> {
-  const templatesToImport =
-    templateIds && templateIds.length > 0
-      ? STARTER_TASK_TEMPLATES.filter((t) => templateIds.includes(t.id))
-      : STARTER_TASK_TEMPLATES;
-
-  if (templatesToImport.length === 0) {
-    return { success: false, error: "Tidak ada template tugas yang dipilih." };
-  }
-
-  if (weddingId === "demo") {
-    return { success: true, count: templatesToImport.length };
-  }
-
+  if (weddingId === "demo") return { success: true, count: templateIds?.length ?? STARTER_TASK_TEMPLATES.length };
   try {
     const supabase = await createClient();
     const {
@@ -849,6 +838,9 @@ export async function importStarterTasksAction(
       };
     }
 
+    const templates = await getTaskTemplates();
+    const templatesToImport = templateIds?.length ? templates.filter((template) => templateIds.includes(template.id)) : templates;
+    if (!templatesToImport.length) return { success: false, error: "Tidak ada template tugas yang dipilih." };
     // Check existing template IDs to protect against FK constraint violations
     const { data: existingTemplates, error: templatesError } = await supabase
       .from("task_templates")

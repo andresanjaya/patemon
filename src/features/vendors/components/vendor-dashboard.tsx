@@ -1,5 +1,7 @@
 "use client";
 
+import type { VendorTemplate } from "../types";
+
 import { WorkspaceActionButton } from "@/features/workspaces/components/workspace-action-button";
 
 import { confirmAction } from "@/components/ui/action-confirmation";
@@ -41,7 +43,6 @@ import { formatRupiah } from "@/features/workspaces/validation";
 import { downloadCSV } from "@/lib/csv-export";
 import { formatVendorsToCSV } from "@/features/exports/formatters";
 import {
-  VENDOR_CATEGORIES,
   VENDOR_STATUS_CONFIG,
   formatWhatsAppLink,
   getCategoryInfo,
@@ -61,6 +62,7 @@ import { VendorStarterModal } from "./vendor-starter-modal";
 import type { Vendor, VendorStats, VendorStatus } from "../types";
 
 interface VendorDashboardProps {
+  templates: VendorTemplate[];
   weddingId: string;
   initialVendors: Vendor[];
   initialStats: VendorStats;
@@ -69,6 +71,7 @@ interface VendorDashboardProps {
 }
 
 export function VendorDashboard({
+  templates,
   weddingId,
   initialVendors,
   initialStats,
@@ -89,6 +92,7 @@ export function VendorDashboard({
   };
 
   const [vendors, setVendors] = useState<Vendor[]>(initialVendors);
+  const categoryOptions = [...new Set([...templates.map((template) => template.category), ...vendors.map((row) => row.category)])].map((category) => ({ ...getCategoryInfo(category), id: category }));
   const [stats, setStats] = useState<VendorStats>(initialStats);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -350,7 +354,7 @@ export function VendorDashboard({
             label="Kategori"
             options={[
               { id: "all", label: "Semua Kategori", count: vendors.length },
-              ...VENDOR_CATEGORIES.map((cat) => ({
+              ...categoryOptions.map((cat) => ({
                 id: cat.id,
                 label: cat.name,
                 count: vendors.filter((v) => v.category === cat.id).length,
@@ -1129,6 +1133,7 @@ export function VendorDashboard({
       {/* Vendor Create/Edit Modal */}
       {isModalOpen && (
         <VendorModal
+          categories={categoryOptions.map((option) => option.id)}
           weddingId={weddingId}
           isOpen={isModalOpen}
           onClose={() => {
@@ -1143,6 +1148,7 @@ export function VendorDashboard({
       {/* Starter Bali Vendor Templates Modal */}
       {isStarterOpen && (
         <VendorStarterModal
+          templates={templates}
           weddingId={weddingId}
           isOpen={isStarterOpen}
           onClose={() => setIsStarterOpen(false)}

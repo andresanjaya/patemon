@@ -1,5 +1,7 @@
 "use client";
 
+import type { TaskTemplate } from "../types";
+
 import { WorkspaceActionButton } from "@/features/workspaces/components/workspace-action-button";
 
 import { useWorkspace } from "@/features/workspaces/context/workspace-context";
@@ -12,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, Loader2, Clock, User, CheckCheck, X } from "lucide-react";
 import {
-  STARTER_TASK_TEMPLATES,
   getCategoryLabel,
   getPriorityBadgeClass,
   getPriorityLabel,
@@ -20,6 +21,7 @@ import {
 import { importStarterTasksAction } from "../actions";
 
 interface TaskTemplatePickerModalProps {
+  templates: TaskTemplate[];
   weddingId: string;
   isOpen: boolean;
   onClose: () => void;
@@ -29,6 +31,7 @@ interface TaskTemplatePickerModalProps {
 }
 
 export function TaskTemplatePickerModal({
+  templates,
   weddingId,
   isOpen,
   onClose,
@@ -39,7 +42,7 @@ export function TaskTemplatePickerModal({
   const workspaceCtx = useWorkspace();
 
   const [selectedIds, setSelectedIds] = useState<string[]>(
-    STARTER_TASK_TEMPLATES.map((t) => t.id)
+    templates.map((t) => t.id)
   );
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -47,10 +50,10 @@ export function TaskTemplatePickerModal({
   if (!isOpen) return null;
 
   const toggleSelectAll = () => {
-    if (selectedIds.length === STARTER_TASK_TEMPLATES.length) {
+    if (selectedIds.length === templates.length) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(STARTER_TASK_TEMPLATES.map((t) => t.id));
+      setSelectedIds(templates.map((t) => t.id));
     }
   };
 
@@ -140,7 +143,7 @@ export function TaskTemplatePickerModal({
           <span className="text-muted-foreground">
             Terpilih:{" "}
             <strong className="text-foreground">{selectedIds.length}</strong>{" "}
-            dari {STARTER_TASK_TEMPLATES.length} tugas rekomendasi
+            dari {templates.length} tugas rekomendasi
           </span>
           <Button
             type="button"
@@ -150,7 +153,7 @@ export function TaskTemplatePickerModal({
             className="h-7 text-xs"
           >
             <CheckCheck className="mr-1.5 h-3.5 w-3.5" />
-            {selectedIds.length === STARTER_TASK_TEMPLATES.length
+            {selectedIds.length === templates.length
               ? "Batalkan Semua"
               : "Pilih Semua"}
           </Button>
@@ -160,7 +163,7 @@ export function TaskTemplatePickerModal({
         <div className="flex-1 space-y-3 overflow-y-auto p-6">
           {error && <ActionAlert variant="destructive" message={error} />}
 
-          {STARTER_TASK_TEMPLATES.map((tpl) => {
+          {templates.map((tpl) => {
             const isSelected = selectedIds.includes(tpl.id);
             return (
               <div

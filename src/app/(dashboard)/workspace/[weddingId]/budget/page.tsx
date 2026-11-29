@@ -1,3 +1,4 @@
+import { getBudgetTemplates } from "@/data/catalog-queries";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getWorkspaceUser } from "@/features/workspaces/session";
@@ -23,11 +24,12 @@ async function BudgetPageContent({ params }: BudgetPageProps) {
     notFound();
   }
 
-  const budgetItems = await getWeddingBudgetItems(weddingId);
+  const [budgetItems, templates] = await Promise.all([getWeddingBudgetItems(weddingId), getBudgetTemplates(weddingId === "demo")]);
 
   return (
     <div className="container mx-auto max-w-7xl p-6 lg:p-8">
       <BudgetDashboard
+        templateCategories={[...new Set(templates.map((template) => template.category))]}
         weddingId={workspace.id}
         targetBudget={workspace.targetBudget}
         initialItems={budgetItems}

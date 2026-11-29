@@ -15,11 +15,12 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { Loader2, X } from "lucide-react";
 import { createBudgetItemAction, updateBudgetItemAction } from "../actions";
-import { BUDGET_CATEGORIES } from "../seeds";
+import { getBudgetCategoryLabel } from "../seeds";
 import { formatRupiah } from "@/features/workspaces/validation";
 import type { BudgetItem, BudgetItemStatus } from "../types";
 
 interface BudgetItemModalProps {
+  categories: string[];
   weddingId: string;
   isOpen: boolean;
   onClose: () => void;
@@ -28,6 +29,7 @@ interface BudgetItemModalProps {
 }
 
 export function BudgetItemModal({
+  categories,
   weddingId,
   isOpen,
   onClose,
@@ -40,7 +42,7 @@ export function BudgetItemModal({
   const [error, setError] = useState<string | null>(null);
 
   const [title, setTitle] = useState(itemToEdit?.title || "");
-  const [category, setCategory] = useState(itemToEdit?.category || "upakara");
+  const [category, setCategory] = useState(itemToEdit?.category || categories[0] || "");
   const [unit, setUnit] = useState(itemToEdit?.unit || "Paket");
   const [quantity, setQuantity] = useState(itemToEdit?.quantity || 1);
   const [unitPrice, setUnitPrice] = useState(itemToEdit?.unitPrice || 0);
@@ -226,11 +228,12 @@ export function BudgetItemModal({
                       </FieldLabel>
                       <NativeSelect
                         id="bg-category"
-                        value={category}
+                        required
+                      value={category}
                         onChange={(e) => setCategory(e.target.value)}
                         className="border-input bg-background text-foreground w-full rounded-md border px-2.5"
                       >
-                        {BUDGET_CATEGORIES.map((cat) => (
+                        {categories.map((id) => ({ id, label: getBudgetCategoryLabel(id) })).map((cat) => (
                           <option key={cat.id} value={cat.id}>
                             {cat.label}
                           </option>

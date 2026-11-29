@@ -91,10 +91,10 @@ it("keeps every workbook record available in demo and recommendation pickers", (
   ).toBe(true);
 });
 
-it("uses landing navigation on workspace list and only one ceremony detail button", () => {
+it("uses standard account navbar and footer in AppShell and only one ceremony detail button", () => {
   const shell = readFileSync("src/components/layout/app-shell.tsx", "utf8");
-  expect(shell).toContain('pathname === "/workspaces"');
-  expect(shell).toContain("<FloatingNavbar solid />");
+  expect(shell).toContain("<Navbar />");
+  expect(shell).toContain("<Footer />");
   const list = readFileSync(
     "src/features/ceremonies/components/ceremony-list.tsx",
     "utf8"

@@ -10,13 +10,13 @@ export interface RitualFilter {
 }
 
 /**
- * Fetch ritual catalog items with fallback to curated in-memory seeds.
+ * Fetch ritual catalog items from the managed catalog (curated seeds are reserved for demo mode).
  */
 export async function getRitualCatalog(
   filter?: RitualFilter,
   useDemoData = false
 ): Promise<RitualCatalogItem[]> {
-  let items = DEFAULT_RITUAL_CATALOG;
+  let items: RitualCatalogItem[] = useDemoData ? DEFAULT_RITUAL_CATALOG : [];
   if (!useDemoData) {
     try {
       const supabase = await createClient();
@@ -34,7 +34,8 @@ export async function getRitualCatalog(
 
       const { data, error } = await query;
 
-      if (!error && data && data.length > 0) {
+      if (error) throw error;
+      if (data) {
         const stored = data.map((item) => ({
           id: item.id,
           itemType: item.item_type,
@@ -52,18 +53,14 @@ export async function getRitualCatalog(
           sourceUrl: item.source_url,
           isActive: item.is_active,
         }));
-        items = [
-          ...new Map(
-            [...stored, ...DEFAULT_RITUAL_CATALOG].map((item) => [item.id, item])
-          ).values(),
-        ];
+        items = stored;
       }
     } catch (err) {
       captureError(err, { action: "getRitualCatalog" });
+      throw err;
     }
   }
 
-  // Graceful fallback to versioned curated seeds
   if (filter?.itemType) {
     items = items.filter((i) => i.itemType === filter.itemType);
   }
@@ -83,12 +80,14 @@ export async function getRitualCatalog(
 /**
  * Fetch bibliographic sources and citations.
  */
-export async function getSources(): Promise<SourceCitation[]> {
+export async function getSources(useDemoData = false): Promise<SourceCitation[]> {
+  if (useDemoData) return DEFAULT_SOURCES;
   try {
     const supabase = await createClient();
-    const { data, error } = await supabase.from("sources").select("*");
+    const { data, error } = await supabase.from("sources").select("*").eq("is_active", true);
 
-    if (!error && data && data.length > 0) {
+    if (error) throw error;
+    if (data) {
       const stored = data.map((s) => ({
         id: s.id,
         title: s.title,
@@ -96,15 +95,12 @@ export async function getSources(): Promise<SourceCitation[]> {
         usageNotes: s.usage_notes,
         sourceUrl: s.source_url,
       }));
-      return [
-        ...new Map(
-          [...stored, ...DEFAULT_SOURCES].map((source) => [source.id, source])
-        ).values(),
-      ];
+      return stored;
     }
   } catch (err) {
     captureError(err, { action: "getSources" });
+    throw err;
   }
 
-  return DEFAULT_SOURCES;
+  return [];
 }

@@ -1,3 +1,4 @@
+import { getVendorTemplates } from "@/data/catalog-queries";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getWorkspaceUser } from "@/features/workspaces/session";
@@ -23,11 +24,12 @@ async function VendorsPageContent({ params }: VendorsPageProps) {
     notFound();
   }
 
-  const { vendors, stats } = await getWeddingVendors(weddingId);
+  const [{ vendors, stats }, templates] = await Promise.all([getWeddingVendors(weddingId), getVendorTemplates(weddingId === "demo")]);
 
   return (
     <div className="container mx-auto max-w-7xl p-6 lg:p-8">
       <VendorDashboard
+        templates={templates}
         weddingId={workspace.id}
         initialVendors={vendors}
         initialStats={stats}

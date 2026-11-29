@@ -144,6 +144,7 @@ export interface Database {
       };
       sources: {
         Row: {
+          is_active: boolean;
           id: string;
           title: string;
           source_type: string;
@@ -153,6 +154,7 @@ export interface Database {
           updated_at: string;
         };
         Insert: {
+          is_active?: boolean;
           id: string;
           title: string;
           source_type: string;
@@ -162,6 +164,7 @@ export interface Database {
           updated_at?: string;
         };
         Update: {
+          is_active?: boolean;
           id?: string;
           title?: string;
           source_type?: string;
@@ -169,6 +172,18 @@ export interface Database {
           source_url?: string | null;
           updated_at?: string;
         };
+        Relationships: [];
+      };
+      budget_item_templates: {
+        Row: { id: string; phase: string; category: string; title: string; unit: string | null; default_qty: number | null; estimated_price: number; default_paid_by: string | null; notes: string | null; source_url: string | null; is_active: boolean; created_at: string; updated_at: string };
+        Insert: { id: string; phase: string; category: string; title: string; unit?: string | null; default_qty?: number | null; estimated_price?: number; default_paid_by?: string | null; notes?: string | null; source_url?: string | null; is_active?: boolean };
+        Update: Partial<Database["public"]["Tables"]["budget_item_templates"]["Insert"]> & { updated_at?: string };
+        Relationships: [];
+      };
+      vendor_templates: {
+        Row: { id: string; category: string; name: string; recommended_scope: string | null; estimated_quote_range: string | null; notes: string | null; default_pic_role: string | null; is_active: boolean; created_at: string; updated_at: string };
+        Insert: { id: string; category: string; name: string; recommended_scope?: string | null; estimated_quote_range?: string | null; notes?: string | null; default_pic_role?: string | null; is_active?: boolean };
+        Update: Partial<Database["public"]["Tables"]["vendor_templates"]["Insert"]> & { updated_at?: string };
         Relationships: [];
       };
       ceremony_templates: {
