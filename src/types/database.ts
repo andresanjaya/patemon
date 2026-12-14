@@ -14,6 +14,42 @@ export type Json =
 export interface Database {
   public: {
     Tables: {
+      testimonials: {
+        Row: {
+          id: string;
+          name: string;
+          quote: string;
+          tag: string;
+          location: string;
+          published: boolean;
+          consent_granted: boolean;
+          sort_order: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          quote: string;
+          tag?: string;
+          location?: string;
+          published?: boolean;
+          consent_granted?: boolean;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          quote?: string;
+          tag?: string;
+          location?: string;
+          published?: boolean;
+          consent_granted?: boolean;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           id: string;

@@ -1,4 +1,5 @@
 "use client";
+import { BrandLogo } from "@/components/brand-logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 import { useState } from "react";
@@ -152,9 +153,7 @@ export function EditorialLanding() {
       <header className="hero" id="top">
         <nav className="nav" aria-label="Main navigation">
           <Link href="/#top" className="logo" aria-label="Patemon home">
-            <span className="font-editorial text-2xl font-bold tracking-tight text-white">
-              patemon<span className="text-[#e4c874]">.</span>
-            </span>
+            <BrandLogo inverse />
           </Link>
           <div className="nav-links" id="navigation">
             <Link href="/#features">Fitur Utama</Link>

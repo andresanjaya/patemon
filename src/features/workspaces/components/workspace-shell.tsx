@@ -1,4 +1,5 @@
 "use client";
+import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -257,18 +258,15 @@ export function WorkspaceShell({
   const renderSidebarContent = (isMobile = false) => (
     <div className="flex h-full min-h-0 flex-col overflow-hidden px-[15px] pt-6 pb-[18px]">
       <div className="flex shrink-0 flex-col">
-        {/* Top Branding (Lotus icon mark in box + Patemon WORKSPACE) */}
+        {/* Patemon brand */}
         <div className="flex items-center justify-between pb-1">
           <Link
             href={basePath}
             className={`flex items-center gap-[11px] text-[21px] font-[650] tracking-[-0.7px] text-white hover:opacity-95 ${isMobile ? "px-0" : "px-[9px]"}`}
             onClick={() => isMobile && setIsDrawerOpen(false)}
           >
-            <div className="flex h-[33px] w-[33px] shrink-0 items-center justify-center rounded-[10px] border border-[#4c4434] bg-[#27231d] text-[#edc27b]">
-              <Flower2 className="h-[21px] w-[21px]" />
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-semibold text-white">Patemon</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <BrandLogo inverse />
               {workspace.id !== "demo" && userRole === "viewer" && (
                 <span
                   className="shrink-0 rounded border border-amber-400/30 bg-amber-400/10 px-1.5 py-1 text-[9px] font-medium tracking-normal text-amber-200"

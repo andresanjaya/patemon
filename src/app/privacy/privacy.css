@@ -1,0 +1,37 @@
+.il-editorial[data-editorial-page="public"] .privacy-page {
+  --primary: var(--primary-500);
+  --primary-foreground: #FFFFFF;
+  --foreground: var(--ink);
+  --background: var(--paper);
+  --border: var(--line);
+  --muted-foreground: var(--editorial-muted);
+  --card-foreground: var(--ink);
+  --ring: var(--primary-500);
+
+  & .privacy-main { padding-block: 40px 56px; gap: 32px; }
+  & .privacy-back { min-height: 44px; padding-inline: 20px; border-radius: 999px; gap: 8px; color: var(--ink); background: white; border-color: var(--line); }
+  & .privacy-back:hover { background: var(--giok-soft); }
+  & .privacy-intro { padding: 8px 48px 16px; }
+  & .privacy-intro > div { margin-bottom: 24px; }
+  & .privacy-mark { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border: 1px solid #CCDCD2; border-radius: 14px; background: var(--giok-soft); color: var(--primary-500); }
+  & .privacy-intro .eyebrow { margin: 0; color: var(--primary-500); }
+  & .privacy-heading { max-width: 25ch; margin: 0 0 24px; color: var(--primary-700); font: 600 clamp(36px, 3.6vw, 52px)/1.12 var(--sans); letter-spacing: -.035em; }
+  & .privacy-intro > p { max-width: 84ch; margin: 0; color: var(--editorial-muted); font-size: 16px; line-height: 27px; }
+  & .privacy-policy { display: grid; gap: 24px; }
+  & .privacy-policy-card { padding: 36px 48px; border: 1px solid var(--line); border-radius: 24px; background: white; box-shadow: none; font-size: 16px; line-height: 27px; }
+  & .privacy-section-heading { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 20px; color: var(--ink); font: 600 22px/30px var(--sans); letter-spacing: -.02em; }
+  & .privacy-section-heading svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: 3px; color: var(--primary-500); }
+  & .privacy-policy-card :is(p, ul) { max-width: 90ch; }
+  & .privacy-policy-card strong { color: var(--ink); }
+  & .privacy-policy-card > div { background: var(--surface); color: var(--editorial-muted); border-color: var(--line); font-size: 14px; line-height: 24px; }
+  & .privacy-back:focus-visible { outline: 2px solid var(--primary-500); outline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    & .privacy-main { padding-block: 28px 40px; gap: 24px; }
+    & .privacy-intro { padding: 0 24px 8px; }
+    & .privacy-heading { font-size: 34px; }
+    & .privacy-intro > p { font-size: 15px; line-height: 25px; }
+    & .privacy-policy-card { padding: 28px 24px; border-radius: 20px; font-size: 15px; line-height: 25px; }
+    & .privacy-section-heading { font-size: 20px; line-height: 27px; }
+  }
+}

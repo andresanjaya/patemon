@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Shield, ArrowLeft, ExternalLink, Terminal } from "lucide-react";
+import { ArrowLeft, ExternalLink, Terminal } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 
 interface AdminNavProps {
   adminEmail: string;
@@ -15,8 +16,8 @@ export function AdminNav({ adminEmail, role }: AdminNavProps) {
             href="/admin"
             className="flex items-center gap-2 font-serif text-lg font-bold text-amber-400 transition-colors hover:text-amber-300"
           >
-            <Shield className="h-5 w-5 text-amber-500" />
-            <span>Patemon Platform Ops</span>
+            <BrandLogo inverse className="h-9" />
+            <span className="sr-only">Platform Ops</span>
           </Link>
           <span className="rounded-full border border-amber-500/30 bg-amber-500/20 px-2.5 py-0.5 text-xs font-semibold tracking-wider text-amber-300 uppercase">
             {role === "superadmin" ? "Superadmin" : "Operator Support"}

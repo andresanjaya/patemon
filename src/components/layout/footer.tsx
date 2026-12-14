@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/brand-logo";
 import Link from "next/link";
 import { ShieldAlert, MessageCircle } from "lucide-react";
 import { formatSupportWhatsAppLink } from "@/features/payments/support";
@@ -23,10 +24,8 @@ export function Footer() {
         <div className="flex flex-col items-center justify-between gap-4 text-xs text-[#a3b1a0] sm:flex-row">
           <p>
             © 2026{" "}
-            <span className="font-editorial text-sm font-semibold text-white">
-              patemon.
-            </span>{" "}
-            — Tradisi terjaga. Keluarga terhubung.
+            <BrandLogo inverse className="inline-block h-9 align-middle" /> —
+            Tradisi terjaga. Keluarga terhubung.
           </p>
           <div className="flex flex-wrap items-center gap-6">
             <Link

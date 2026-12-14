@@ -1,11 +1,11 @@
 "use client";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/brand-logo";
 
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Shield,
   ShieldCheck,
   Layers,
   ArrowLeft,
@@ -59,13 +59,8 @@ export function AdminShell({ adminEmail, role, children }: AdminShellProps) {
             onClick={() => isMobile && setIsDrawerOpen(false)}
             className="flex items-center gap-2.5 font-bold tracking-tight text-white"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/20 text-amber-400">
-              <Shield className="h-4.5 w-4.5 text-amber-400" />
-            </div>
             <div className="flex flex-col">
-              <span className="text-sm font-semibold tracking-wide text-white">
-                PATEMON ADMIN
-              </span>
+              <BrandLogo inverse className="h-9" />
               <span className="text-[10px] font-medium text-amber-400">
                 {role === "superadmin"
                   ? "Master Administrator"
@@ -201,8 +196,8 @@ export function AdminShell({ adminEmail, role, children }: AdminShellProps) {
             <Menu className="h-5 w-5" />
           </Button>
           <div className="flex items-center gap-2 text-sm font-bold text-white">
-            <Shield className="h-4 w-4 text-amber-400" />
-            <span>Patemon Master Admin</span>
+            <BrandLogo inverse className="h-9" />
+            <span className="sr-only">Master Admin</span>
           </div>
         </div>
 

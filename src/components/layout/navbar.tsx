@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/brand-logo";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Sparkles, User, LogOut } from "lucide-react";
@@ -170,17 +171,7 @@ export function Navbar() {
           href="/"
           className="font-body-editorial flex items-center gap-2.5 transition-opacity hover:opacity-90"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#e4c874]/30 bg-[#2b4c41] text-[#e4c874] shadow-sm">
-            <span className="text-lg">✳</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="font-editorial text-xl font-bold tracking-tight text-white">
-              patemon<span className="text-[#e4c874]">.</span>
-            </span>
-            <span className="text-[10px] font-medium tracking-wider text-[#c9d3c7] uppercase">
-              Bali Hindu Wedding Planner
-            </span>
-          </div>
+          <BrandLogo inverse />
         </Link>
 
         <nav className="hidden items-center gap-6 text-xs font-medium text-[#c9d3c7] md:flex">

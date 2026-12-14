@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { formatSupportWhatsAppLink } from "@/features/payments/support";
 
 export const metadata: Metadata = {
@@ -87,78 +88,63 @@ const FAQ_ITEMS = [
 
 export default function FAQPage() {
   return (
-    <div className="bg-background min-h-screen">
-      <main className="container mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="mb-8">
+    <div className="landing-stack help-main">
+      <div>
+        <Button variant="outline" asChild className="page-back">
           <Link href="/">
-            <Button variant="ghost" size="sm" className="gap-2 text-xs">
-              <ArrowLeft className="h-4 w-4" />
-              Kembali ke Beranda
-            </Button>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Kembali ke Beranda
           </Link>
-        </div>
-
-        {/* Header Section */}
-        <div className="mb-12 space-y-4 text-center sm:text-left">
-          <div className="inline-flex items-center gap-2.5">
-            <div className="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-xl">
-              <HelpCircle className="h-5 w-5" />
-            </div>
-            <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
-              Pusat Informasi & FAQ
-            </span>
+        </Button>
+      </div>
+      <header className="help-intro">
+        <div className="help-kicker">
+          <div className="help-mark">
+            <HelpCircle className="h-5 w-5" aria-hidden="true" />
           </div>
-          <h1 className="text-foreground font-serif text-3xl font-bold sm:text-4xl">
-            Pertanyaan yang Sering Diajukan
-          </h1>
-          <p className="text-muted-foreground text-sm leading-relaxed sm:text-base">
-            Temukan jawaban seputar tata cara adat, pengelolaan banten,
-            pembagian anggaran, lisensi, dan kerja sama keluarga di Patemon.
-          </p>
+          <span className="eyebrow">Pusat Informasi & FAQ</span>
         </div>
-
-        {/* FAQ Groups */}
-        <div className="space-y-10">
-          {FAQ_ITEMS.map((group) => {
-            const Icon = group.icon;
-            return (
-              <section key={group.category} className="space-y-4">
-                <div className="border-border/60 flex items-center gap-2.5 border-b pb-2">
-                  <Icon className="text-primary h-5 w-5" />
-                  <h2 className="text-foreground font-serif text-xl font-bold">
-                    {group.category}
-                  </h2>
-                </div>
-                <div className="space-y-4">
-                  {group.questions.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="border-border/60 bg-card rounded-2xl border p-5 sm:p-6"
-                    >
-                      <h3 className="text-foreground text-base font-bold sm:text-lg">
-                        {item.q}
-                      </h3>
-                      <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                        {item.a}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
+        <h1>Pertanyaan yang Sering Diajukan</h1>
+        <p>
+          Temukan jawaban seputar tata cara adat, pengelolaan banten, pembagian
+          anggaran, lisensi, dan kerja sama keluarga di Patemon.
+        </p>
+      </header>
+      <div className="space-y-10">
+        {FAQ_ITEMS.map((group) => {
+          const Icon = group.icon;
+          return (
+            <section
+              key={group.category}
+              className="help-group space-y-4"
+              aria-label={group.category}
+            >
+              <div className="help-group-heading">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+                <h2>{group.category}</h2>
+              </div>
+              <div className="help-question-list">
+                {group.questions.map((item, idx) => (
+                  <details
+                    key={item.q}
+                    className="faq-card help-question"
+                    open={idx === 0}
+                  >
+                    <summary>{item.q}</summary>
+                    <p>{item.a}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+      <Card className="help-support">
+        <div>
+          <h3>Punya pertanyaan khusus seputar dresta atau kendala teknis?</h3>
+          <p>Tim pendamping Patemon siap membantu via chat WhatsApp resmi.</p>
         </div>
-
-        {/* Support Callout */}
-        <div className="border-border/80 bg-muted/40 mt-12 flex flex-col items-center justify-between gap-6 rounded-3xl border p-6 sm:flex-row sm:p-8">
-          <div className="space-y-1.5 text-center sm:text-left">
-            <h3 className="text-foreground text-lg font-bold">
-              Punya pertanyaan khusus seputar dresta atau kendala teknis?
-            </h3>
-            <p className="text-muted-foreground text-xs sm:text-sm">
-              Tim pendamping Patemon siap membantu via chat WhatsApp resmi.
-            </p>
-          </div>
+        <Button asChild className="help-support-cta">
           <a
             href={formatSupportWhatsAppLink({
               category: "adat_consultation",
@@ -168,13 +154,11 @@ export default function FAQPage() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Button className="gap-2 shadow-md">
-              <MessageCircle className="h-4 w-4" />
-              Tanya via WhatsApp
-            </Button>
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            Tanya via WhatsApp
           </a>
-        </div>
-      </main>
+        </Button>
+      </Card>
     </div>
   );
 }

@@ -9,6 +9,8 @@ import {
   HeartHandshake,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import "./privacy.css";
 
 export const metadata: Metadata = {
   title: "Kebijakan Privasi & Kedaulatan Data | Patemon",
@@ -18,28 +20,28 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="bg-background min-h-screen">
-      <main className="container mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="mb-8">
-          <Link href="/">
-            <Button variant="ghost" size="sm" className="gap-2 text-xs">
-              <ArrowLeft className="h-4 w-4" />
+    <div className="privacy-page">
+      <div className="landing-stack privacy-main">
+        <div className="privacy-back-row">
+          <Button variant="outline" asChild className="privacy-back">
+            <Link href="/">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Kembali ke Beranda
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
 
         {/* Header Section */}
-        <div className="mb-10 space-y-4">
+        <header className="privacy-intro">
           <div className="flex items-center gap-2.5">
-            <div className="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-xl">
+            <div className="privacy-mark">
               <ShieldCheck className="h-5 w-5" />
             </div>
-            <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            <span className="eyebrow">
               Kedaulatan Data & UU PDP No. 27/2022
             </span>
           </div>
-          <h1 className="text-foreground font-serif text-3xl font-bold sm:text-4xl">
+          <h1 className="privacy-heading">
             Kebijakan Privasi & Perlindungan Data Pribadi
           </h1>
           <p className="text-muted-foreground text-sm leading-relaxed sm:text-base">
@@ -47,13 +49,17 @@ export default function PrivacyPage() {
             data upacara suci dan keluarga Anda sebagai amanah berharga yang
             wajib dijaga kehormatan dan kerahasiaannya.
           </p>
-        </div>
+        </header>
 
         {/* Content Body */}
-        <div className="prose prose-zinc dark:prose-invert max-w-none space-y-8 text-sm leading-relaxed sm:text-base">
+        <div className="privacy-policy">
           {/* Section 1 */}
-          <section className="border-border/60 bg-card rounded-2xl border p-6 sm:p-8">
-            <h2 className="text-foreground flex items-center gap-2 text-lg font-bold sm:text-xl">
+          <Card
+            className="privacy-policy-card"
+            role="region"
+            aria-labelledby="privacy-principles"
+          >
+            <h2 id="privacy-principles" className="privacy-section-heading">
               <Lock className="text-primary h-5 w-5" />
               1. Prinsip Utama Pengelolaan Data
             </h2>
@@ -81,11 +87,15 @@ export default function PrivacyPage() {
                 di log sistem.
               </li>
             </ul>
-          </section>
+          </Card>
 
           {/* Section 2 */}
-          <section className="border-border/60 bg-card rounded-2xl border p-6 sm:p-8">
-            <h2 className="text-foreground flex items-center gap-2 text-lg font-bold sm:text-xl">
+          <Card
+            className="privacy-policy-card"
+            role="region"
+            aria-labelledby="privacy-portability"
+          >
+            <h2 id="privacy-portability" className="privacy-section-heading">
               <Download className="text-primary h-5 w-5" />
               2. Hak Kedaulatan & Portabilitas Data (Data Takeout)
             </h2>
@@ -111,11 +121,15 @@ export default function PrivacyPage() {
                 Anda.
               </li>
             </ul>
-          </section>
+          </Card>
 
           {/* Section 3 */}
-          <section className="border-border/60 bg-card rounded-2xl border p-6 sm:p-8">
-            <h2 className="text-foreground flex items-center gap-2 text-lg font-bold sm:text-xl">
+          <Card
+            className="privacy-policy-card"
+            role="region"
+            aria-labelledby="privacy-erasure"
+          >
+            <h2 id="privacy-erasure" className="privacy-section-heading">
               <Trash2 className="text-primary h-5 w-5" />
               3. Hak Penghapusan Akun (Right to Erasure)
             </h2>
@@ -132,11 +146,15 @@ export default function PrivacyPage() {
               tersebut terlebih dahulu guna mencegah data keluarga
               terkatung-katung.
             </div>
-          </section>
+          </Card>
 
           {/* Section 4 */}
-          <section className="border-border/60 bg-card rounded-2xl border p-6 sm:p-8">
-            <h2 className="text-foreground flex items-center gap-2 text-lg font-bold sm:text-xl">
+          <Card
+            className="privacy-policy-card"
+            role="region"
+            aria-labelledby="privacy-archive"
+          >
+            <h2 id="privacy-archive" className="privacy-section-heading">
               <HeartHandshake className="text-primary h-5 w-5" />
               4. Mode Arsip Pasca-Upacara & Pembayaran Aman
             </h2>
@@ -152,9 +170,9 @@ export default function PrivacyPage() {
               dan QRIS langsung, diverifikasi aman oleh Master Admin dengan
               bukti pembayaran resmi dan audit trail transparan.
             </p>
-          </section>
+          </Card>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -2,9 +2,12 @@
 
 import React, { Suspense } from "react";
 import { usePathname } from "next/navigation";
-import { Navbar } from "./navbar";
-import { Footer } from "./footer";
+import { FloatingNavbar } from "./floating-navbar";
+import { MarketingClosing } from "@/components/landing/marketing-closing";
 import "@/app/editorial-landing.css";
+import "@/app/landing-home.css";
+import "@/app/planning-entry.css";
+import "@/app/public-shell.css";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -25,8 +28,7 @@ function AppShellInner({ children }: AppShellProps) {
     return <>{children}</>;
   }
 
-  // The landing page ("/") uses an integrated editorial header and closing footer.
-  // Suppress the global marketing Navbar and Footer on "/" to eliminate duplicate bars.
+  // Home keeps its photo hero, floating navigation, and full closing CTA.
   if (pathname === "/") {
     return <>{children}</>;
   }
@@ -50,17 +52,23 @@ function AppShellInner({ children }: AppShellProps) {
 
   // Shared marketing/account shell (/workspaces, /profile, /workspace/new, /pricing, /faq, etc.)
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <main className="flex-1">{children}</main>
-      <Footer />
+    <div
+      data-editorial-page="public"
+      data-public-page={pathname === "/workspaces" ? "workspaces" : undefined}
+      className="il-editorial public-shell flex min-h-screen flex-col"
+    >
+      <FloatingNavbar solid fullWidth />
+      <main id="main" className="public-shell-main flex-1">
+        {children}
+      </main>
+      <MarketingClosing variant="simple" />
     </div>
   );
 }
 
 /**
  * AppShell separates the public marketing/auth layout from the workspace dashboard layout (Issue #77).
- * - Public routes, workspace list, pricing, terms, profile, and workspace creation use Navbar and Footer.
+ * - Public/account routes use a full-width navigation and compact editorial footer.
  * - Auth routes render distraction-free without Navbar or Footer.
  * - Workspace routes (/workspace/[weddingId]/*) render children cleanly inside the Demo 10 WorkspaceShell.
  */
